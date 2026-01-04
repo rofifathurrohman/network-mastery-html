@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1.1. Pengantar Jaringan</title>
+    <link rel="stylesheet" href="../../style.css">
+    
+    <style>
+        /* --- CSS LOKAL --- */
+        
+        /* Sim Container (Section 2) */
+        .sim-container {
+            background: #fff; border: 1px solid #d1d7dc; padding: 40px; border-radius: 12px;
+            text-align: center; margin-top: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+        .network-diagram { display: flex; justify-content: center; align-items: center; gap: 80px; height: 120px; margin-bottom: 20px; position: relative; }
+        .device { width: 70px; height: 70px; background: #2d2f31; color: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; z-index: 2; }
+        .connection-line { position: absolute; height: 3px; background: #d1d7dc; width: 100px; z-index: 1; transition: 0.3s; }
+        .data-packet { width: 10px; height: 10px; background: var(--primary); border-radius: 50%; position: absolute; opacity: 0; }
+        
+        /* Active State Sim */
+        .sim-container.active .connection-line { background: #198754; }
+        .sim-container.active .data-packet { opacity: 1; animation: transmit 1.5s infinite linear; }
+        @keyframes transmit { 0% { transform: translateX(-50px); } 100% { transform: translateX(50px); } }
+
+        /* KEY POINTS OVERVIEW (Section 3) */
+        .pillars-container {
+            display: flex; gap: 30px; margin-top: 40px; justify-content: center; flex-wrap: wrap;
+        }
+        .pillar-card {
+            background: white; border: 1px solid #eee; padding: 30px; border-radius: 12px;
+            width: 250px; text-align: center; transition: 0.3s; cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .pillar-card:hover { transform: translateY(-10px); border-color: var(--primary); }
+        .pillar-icon { font-size: 3rem; margin-bottom: 15px; display: block; }
+        .pillar-num { 
+            background: var(--primary); color: white; width: 30px; height: 30px; 
+            border-radius: 50%; display: flex; align-items: center; justify-content: center; 
+            margin: 0 auto 15px auto; font-weight: bold; font-size: 0.9rem;
+        }
+
+        /* DETAIL LAYOUT (Section 4, 5, 6) */
+        .detail-layout {
+            display: flex; align-items: center; justify-content: space-between; gap: 60px; max-width: 1000px;
+        }
+        .detail-text { flex: 1; }
+        .detail-visual { 
+            flex: 1; height: 350px; background: white; border-radius: 20px; 
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05); border: 1px solid #f0f0f0;
+            font-size: 8rem; color: var(--primary); position: relative; overflow: hidden;
+        }
+        .detail-visual::after {
+            content: ''; position: absolute; width: 100%; height: 100%;
+            background: radial-gradient(circle, rgba(86,36,208,0.05) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        /* TAB SWITCHER (Section 7) */
+        .tab-wrapper { border: 1px solid #d1d7dc; border-radius: 8px; overflow: hidden; margin-top: 20px; background: white; }
+        .tab-headers { display: flex; background: #f7f9fa; border-bottom: 1px solid #d1d7dc; }
+        .tab-btn { flex: 1; padding: 15px; border: none; background: transparent; cursor: pointer; font-weight: 600; color: #6a6f73; transition: 0.2s; }
+        .tab-btn:hover { background: #e8eaec; }
+        .tab-btn.active { color: var(--primary); border-bottom: 3px solid var(--primary); background: white; }
+        .tab-body { padding: 30px; }
+        .tab-pane { display: none; animation: fadeIn 0.4s; }
+        .tab-pane.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Buttons */
+        .btn-cta { 
+            background: var(--primary); color: white; border: none; padding: 12px 28px; 
+            border-radius: 6px; cursor: pointer; font-weight: 600; text-decoration: none; 
+            display: inline-block; transition: 0.2s;
+        }
+        .btn-cta:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(86,36,208,0.3); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+
+    <div class="snap-container" id="mainScroller">
+
+        <section class="snap-section bg-light" id="hero">
+            <div class="content-wrapper">
+                <span style="color: var(--primary); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; font-size: 0.8rem;">Modul 1: Fondasi</span>
+                <h1>1.1. Pengantar Jaringan Komputer</h1>
+                <p style="font-size: 1.2rem; max-width: 700px; color: #555;">
+                    Dalam bab ini, kita akan mendefinisikan jaringan secara teknis, memahami komponen vital komunikasi, dan mempelajari klasifikasi jaringan standar IEEE.
+                </p>
+                <div style="margin-top: 40px; font-size: 0.9rem; color: #999;">
+                    ▼ Scroll ke bawah untuk mulai belajar
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="definisi">
+            <div class="content-wrapper">
+                <h2>Definisi Teknis</h2>
+                <p>Menurut literatur standar (Tanenbaum & Stallings), jaringan komputer didefinisikan sebagai himpunan perangkat komputasi otonom yang saling terhubung (Interconnected) melalui media komunikasi tunggal.</p>
+                
+                <div class="sim-container" id="simulationBox">
+                    <div class="network-diagram">
+                        <div class="device">💻</div>
+                        <div class="connection-line"></div>
+                        <div class="data-packet"></div>
+                        <div class="device">🌍</div>
+                    </div>
+                    <p id="simText" style="font-size: 0.9rem; color: #6a6f73; margin-bottom: 20px;">Status: <strong>Disconnected</strong> (Isolated System)</p>
+                    <button class="btn-cta" onclick="toggleSim()">Establish Link</button>
+                </div>
+                
+                <p style="text-align: center; font-size: 0.9rem; margin-top: 20px; color: #666;">
+                    Ketika terhubung, perangkat berubah dari "kalkulator mandiri" menjadi "node komunikasi".
+                </p>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="syarat-overview">
+            <div class="content-wrapper" style="text-align: center;">
+                <h2>3 Syarat Mutlak Komunikasi</h2>
+                <p>Agar komunikasi data dapat terjadi, tiga elemen fundamental ini harus terpenuhi. Hilang satu saja, jaringan tidak akan berfungsi.</p>
+
+                <div class="pillars-container">
+                    <div class="pillar-card"">
+                        <div class="pillar-num">1</div>
+                        <span class="pillar-icon">🖥️</span>
+                        <h3>Source & Receiver</h3>
+                        <p style="font-size: 0.9rem; color: #666;">Perangkat yang mengirim dan menerima data.</p>
+                    </div>
+
+                    <div class="pillar-card"">
+                        <div class="pillar-num">2</div>
+                        <span class="pillar-icon">🌉</span>
+                        <h3>Medium</h3>
+                        <p style="font-size: 0.9rem; color: #666;">Jalan fisik tempat data lewat.</p>
+                    </div>
+
+                    <div class="pillar-card"">
+                        <div class="pillar-num">3</div>
+                        <span class="pillar-icon">📜</span>
+                        <h3>Protocol</h3>
+                        <p style="font-size: 0.9rem; color: #666;">Aturan bahasa agar data dimengerti.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="syarat-1">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Syarat Pertama</span>
+                        <h2 style="margin-top: 5px;">Source & Receiver (DTE)</h2>
+                        <p>Dalam istilah teknis disebut <strong>Data Terminal Equipment (DTE)</strong>. Ini adalah titik awal dan titik akhir dari sebuah data.</p>
+                        <ul style="line-height: 1.8; margin-bottom: 20px;">
+                            <li><strong>Source (Pengirim):</strong> Pembangkit data digital. Contoh: Laptop Anda saat mengupload file.</li>
+                            <li><strong>Receiver (Penerima):</strong> Tujuan data. Contoh: Server Google Drive yang menyimpan file tersebut.</li>
+                        </ul>
+                        <div style="background: #f8f9fa; padding: 15px; border-left: 4px solid var(--primary); font-size: 0.9rem;">
+                            <strong>Relevansi MikroTik:</strong> Router MikroTik bisa bertindak sebagai DTE (saat kita remote via Winbox) atau DCE (perantara).
+                        </div>
+                    </div>
+                    <div class="detail-visual">
+                        🖥️
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="syarat-2">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Syarat Kedua</span>
+                        <h2 style="margin-top: 5px;">Transmission Medium</h2>
+                        <p>Media adalah jalan raya fisik atau non-fisik yang menghubungkan Source dan Receiver. Tanpa media, sinyal tidak bisa merambat.</p>
+                        <p>Media dibagi menjadi dua kategori utama:</p>
+                        <ul style="line-height: 1.8; margin-bottom: 20px;">
+                            <li><strong>Guided Media (Fisik):</strong> Kabel Tembaga (LAN/UTP) dan Fiber Optik. Sinyal "dituntun" di dalam kabel.</li>
+                            <li><strong>Unguided Media (Nirkabel):</strong> Gelombang Radio (Wi-Fi), Microwave, Inframerah. Sinyal menyebar di udara.</li>
+                        </ul>
+                    </div>
+                    <div class="detail-visual">
+                        📡
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="syarat-3">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Syarat Ketiga</span>
+                        <h2 style="margin-top: 5px;">Protocol (Aturan Main)</h2>
+                        <p>Ini adalah syarat yang paling sering dilupakan pemula. Dua perangkat yang terhubung kabel (Media) belum tentu bisa berkomunikasi jika "bahasa"-nya beda.</p>
+                        <p>Protokol mengatur 3 hal utama:</p>
+                        <ul style="line-height: 1.8;">
+                            <li><strong>Syntax:</strong> Format data (susunan bit).</li>
+                            <li><strong>Semantics:</strong> Arti dari setiap bagian data (kontrol vs informasi).</li>
+                            <li><strong>Timing:</strong> Kapan data dikirim dan seberapa cepat.</li>
+                        </ul>
+                        <p style="font-size: 0.9rem; color: #666;">Tanpa protokol standar (seperti TCP/IP), internet global tidak akan pernah ada.</p>
+                    </div>
+                    <div class="detail-visual">
+                        📜
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="skala-intro">
+            <div class="content-wrapper" style="text-align: center;">
+                <h2>Klasifikasi Skala (Geografis)</h2>
+                <p>Jaringan komputer diklasifikasikan berdasarkan diameter fisik atau cakupan geografisnya. Klasifikasi ini menentukan teknologi transmisi dan protokol yang digunakan.</p>
+                
+                <div class="pillars-container">
+                    <div class="pillar-card" onclick="scrollToId('skala-pan')">
+                        <span class="pillar-icon">🎧</span>
+                        <h3>PAN</h3>
+                        <p style="font-size: 0.8rem; color: #666;">Personal Area<br>(< 10 Meter)</p>
+                    </div>
+                    <div class="pillar-card" onclick="scrollToId('skala-lan')">
+                        <span class="pillar-icon">🏢</span>
+                        <h3>LAN</h3>
+                        <p style="font-size: 0.8rem; color: #666;">Local Area<br>(Gedung/Kampus)</p>
+                    </div>
+                    <div class="pillar-card" onclick="scrollToId('skala-man')">
+                        <span class="pillar-icon">🏙️</span>
+                        <h3>MAN</h3>
+                        <p style="font-size: 0.8rem; color: #666;">Metropolitan Area<br>(Antar Kota)</p>
+                    </div>
+                    <div class="pillar-card" onclick="scrollToId('skala-wan')">
+                        <span class="pillar-icon">🌍</span>
+                        <h3>WAN</h3>
+                        <p style="font-size: 0.8rem; color: #666;">Wide Area<br>(Benua/Global)</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 40px; font-size: 0.9rem; color: #999;">
+                    ▼ Scroll untuk detail spesifikasi teknis
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="skala-pan">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Skala Mikro</span>
+                        <h2 style="margin-top: 5px;">Personal Area Network (PAN)</h2>
+                        <p>Jaringan yang berpusat pada satu individu. Digunakan untuk komunikasi antara perangkat pribadi yang berdekatan.</p>
+                        
+                        <div style="background: #f9fafb; padding: 20px; border-radius: 12px; margin-top: 20px; border: 1px solid #eee;">
+                            <ul style="line-height: 2; margin: 0; padding-left: 20px;">
+                                <li><strong>Jangkauan:</strong> 1 - 10 Meter.</li>
+                                <li><strong>Standar IEEE:</strong> 802.15 (Bluetooth, Zigbee).</li>
+                                <li><strong>Karakteristik:</strong> Low power, short range, ad-hoc (tanpa infrastruktur tetap).</li>
+                                <li><strong>Contoh:</strong> Smartwatch ke HP, Mouse Wireless ke Laptop.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="detail-visual">
+                        🎧
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="skala-lan">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Fokus Utama Kita</span>
+                        <h2 style="margin-top: 5px;">Local Area Network (LAN)</h2>
+                        <p>Jaringan milik pribadi (Private Network) di dalam sebuah gedung atau kampus. Ini adalah area operasi utama seorang Network Engineer MikroTik.</p>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 12px; margin-top: 20px; border-left: 5px solid var(--primary); box-shadow: var(--shadow-sm);">
+                            <ul style="line-height: 2; margin: 0; padding-left: 20px;">
+                                <li><strong>Jangkauan:</strong> 100 Meter - 2 KM.</li>
+                                <li><strong>Standar IEEE:</strong> 802.3 (Ethernet) & 802.11 (Wi-Fi).</li>
+                                <li><strong>Karakteristik:</strong> High Data Rate (1Gbps+), Low Error Rate.</li>
+                                <li><strong>Topologi Umum:</strong> Star (Switch-based).</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="detail-visual">
+                        🏢
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="skala-man">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Skala Kota</span>
+                        <h2 style="margin-top: 5px;">Metropolitan Area Network (MAN)</h2>
+                        <p>Versi LAN yang lebih besar, mencakup area perkotaan. Menghubungkan beberapa LAN yang terpisah lokasi (misal: Cabang Bank A ke Cabang Bank B).</p>
+                        
+                        <div style="background: #f9fafb; padding: 20px; border-radius: 12px; margin-top: 20px; border: 1px solid #eee;">
+                            <ul style="line-height: 2; margin: 0; padding-left: 20px;">
+                                <li><strong>Jangkauan:</strong> 10 - 50 KM.</li>
+                                <li><strong>Teknologi:</strong> Metro Ethernet, Fiber Optik (FO), Wireless PTP.</li>
+                                <li><strong>Contoh:</strong> Jaringan CCTV Lalu Lintas Kota, Jaringan TV Kabel.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="detail-visual">
+                        🏙️
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="skala-wan">
+            <div class="content-wrapper">
+                <div class="detail-layout">
+                    <div class="detail-text">
+                        <span style="color: var(--primary); font-weight: bold; text-transform: uppercase; font-size: 0.8rem;">Skala Global</span>
+                        <h2 style="margin-top: 5px;">Wide Area Network (WAN)</h2>
+                        <p>Mencakup area geografis yang sangat luas (Negara/Benua). Internet adalah WAN terbesar di dunia.</p>
+                        <p>Kita tidak "memiliki" infrastruktur WAN, kita menyewanya dari ISP (Internet Service Provider).</p>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 12px; margin-top: 20px; border: 1px solid #eee; box-shadow: var(--shadow-sm);">
+                            <ul style="line-height: 2; margin: 0; padding-left: 20px;">
+                                <li><strong>Jangkauan:</strong> > 100 KM (Global).</li>
+                                <li><strong>Infrastruktur:</strong> Kabel Bawah Laut (Submarine Cable), Satelit.</li>
+                                <li><strong>Teknologi:</strong> MPLS, Frame Relay, 4G/5G Cellular.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="detail-visual">
+                        🌍
+                    </div>
+                </div>
+
+                <div style="margin-top: 40px; display: flex; justify-content: space-between; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+                    <a href="../../index.html" class="btn-cta btn-outline" style="text-decoration:none;">&laquo; Dashboard</a>
+                    <a href="1.2.html" class="btn-cta" style="text-decoration:none;">Lanjut Bab 1.2 &raquo;</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="page-indicators" id="dotsContainer"></div>
+
+    <script src="../../sidebar.js"></script>
+    <script>
+        // --- 1. SCROLL OBSERVER & DOTS ---
+        const sections = document.querySelectorAll('.snap-section');
+        const dotsContainer = document.getElementById('dotsContainer');
+        
+        sections.forEach((sec, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if(index === 0) dot.classList.add('active');
+            dot.onclick = () => sec.scrollIntoView({ behavior: 'smooth' });
+            dot.title = sec.querySelector('h2')?.innerText || `Halaman ${index+1}`;
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    const index = Array.from(sections).indexOf(entry.target);
+                    dots.forEach(d => d.classList.remove('active'));
+                    if(dots[index]) dots[index].classList.add('active');
+                }
+            });
+        }, { threshold: 0.5 });
+        sections.forEach(section => observer.observe(section));
+
+        // --- 2. INTERACTIVE FUNCTIONS ---
+        function scrollToId(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Logic Simulasi
+        let isLinked = false;
+        function toggleSim() {
+            const box = document.getElementById('simulationBox');
+            const txt = document.getElementById('simText');
+            const btn = document.querySelector('#simulationBox button');
+            
+            isLinked = !isLinked;
+            
+            if(isLinked) {
+                box.classList.add('active');
+                txt.innerHTML = "Status: <strong style='color:#198754'>Connected</strong> (Data Transmitting)";
+                btn.innerText = "Terminate Link";
+                btn.style.background = "#dc3545";
+            } else {
+                box.classList.remove('active');
+                txt.innerHTML = "Status: <strong>Disconnected</strong> (Isolated System)";
+                btn.innerText = "Establish Link";
+                btn.style.background = "var(--primary)";
+            }
+        }
+
+        // Logic Tab
+        function openTab(evt, tabName) {
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>

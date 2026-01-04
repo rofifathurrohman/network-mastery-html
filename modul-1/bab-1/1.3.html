@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1.3. OSI Layer & TCP/IP</title>
+    <link rel="stylesheet" href="../../style.css">
+    
+    <style>
+        /* --- CSS LOKAL --- */
+
+        /* 1. OSI OVERVIEW (STACK) */
+        .osi-container {
+            display: flex; gap: 40px; align-items: flex-start; justify-content: center; margin-top: 30px;
+        }
+        .layer-stack {
+            display: flex; flex-direction: column-reverse; width: 280px; gap: 8px;
+        }
+        .layer-box {
+            padding: 12px 20px; border-radius: 8px; cursor: pointer;
+            transition: all 0.3s ease; position: relative; border-left: 6px solid transparent;
+            background: white; border: 1px solid #eee; display: flex; justify-content: space-between; 
+            align-items: center; font-weight: 500; color: #555; height: 50px;
+        }
+        .host-layer { border-left-color: #3498db; }
+        .media-layer { border-left-color: #e67e22; }
+        .layer-box:hover { transform: translateX(10px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); color: var(--primary); font-weight: bold; }
+
+        /* 2. DETAIL LAYER CARDS (FULLSCREEN) */
+        .layer-detail-layout {
+            display: flex; align-items: center; justify-content: space-between; gap: 60px; max-width: 1100px; width: 100%;
+        }
+        .layer-text { flex: 1; }
+        .layer-visual { 
+            flex: 1; display: flex; justify-content: center; align-items: center; 
+            height: 400px; background: white; border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+            border: 1px solid #eee; position: relative; overflow: hidden;
+        }
+        .layer-number {
+            font-size: 8rem; font-weight: 900; color: rgba(0,0,0,0.03); position: absolute; top: -20px; right: 20px; z-index: 0;
+        }
+        .visual-svg { width: 60%; height: auto; z-index: 1; }
+        
+        .pdu-tag {
+            display: inline-block; padding: 5px 15px; background: #2c3e50; color: white; 
+            border-radius: 30px; font-size: 0.8rem; margin-bottom: 20px; font-weight: bold; letter-spacing: 1px;
+        }
+        .protocol-list {
+            display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px;
+        }
+        .proto-badge {
+            padding: 5px 12px; background: #f0f2f5; color: #333; border-radius: 6px; font-size: 0.85rem; border: 1px solid #ddd;
+        }
+
+        /* 3. TCP/IP GRID (Existing) */
+        .diagram-container {
+            display: grid; grid-template-columns: 200px 80px 200px; grid-template-rows: repeat(7, 50px);
+            gap: 10px; justify-content: center; margin-top: 40px; align-items: center;
+        }
+        .diagram-header {
+            display: grid; grid-template-columns: 200px 80px 200px; gap: 10px; justify-content: center; 
+            margin-bottom: 10px; text-align: center; font-weight: bold; color: var(--primary);
+        }
+        .osi-cell { background: #eef5fa; border: 1px solid #cbd5e0; border-radius: 6px; display: flex; align-items: center; justify-content: center; height: 100%; font-size: 0.9rem;}
+        .tcp-cell { border-radius: 8px; color: white; font-weight: bold; display: flex; align-items: center; justify-content: center; height: 100%; }
+        .tcp-app { background: #3498db; grid-row: span 3; }
+        .tcp-trans { background: #9b59b6; grid-row: span 1; }
+        .tcp-inet { background: #f1c40f; color: #333; grid-row: span 1; }
+        .tcp-net { background: #e67e22; grid-row: span 2; }
+        .conn-cell { display: flex; align-items: center; justify-content: center; height: 100%; }
+        .svg-arrow { width: 100%; height: 100%; stroke: #a0aec0; stroke-width: 2; fill: none; }
+
+        /* --- CSS ENKAPSULASI (Pastikan ini ada) --- */
+        .encap-wrapper {
+            background: #fff; border: 1px solid #e0e0e0; padding: 60px 20px; 
+            border-radius: 12px; display: flex; justify-content: center; align-items: center;
+            min-height: 180px; overflow: hidden; position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.02); margin-top: 30px;
+        }
+        .packet-container { display: flex; align-items: stretch; transition: all 0.5s ease; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.1)); }
+        .encap-block { display: flex; align-items: center; justify-content: center; padding: 15px 25px; font-weight: 700; color: white; font-size: 0.9rem; transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); border-right: 1px solid rgba(255,255,255,0.2); }
+        .block-data { background: #2c3e50; border-radius: 6px; z-index: 10; min-width: 120px; flex-direction: column; }
+        
+        .block-header { width: 0; padding: 0; opacity: 0; transform: translateX(20px); overflow: hidden; white-space: nowrap; }
+        .block-trailer { width: 0; padding: 0; opacity: 0; transform: translateX(-20px); overflow: hidden; white-space: nowrap; }
+        
+        .bg-tcp { background: #9b59b6; } .bg-ip { background: #f1c40f; color: #333; } .bg-mac { background: #e67e22; } .bg-fcs { background: #e67e22; }
+
+        /* State Animations */
+        .state-2 .header-tcp { width: 80px; padding: 15px 10px; opacity: 1; transform: translateX(0); border-radius: 6px 0 0 6px; }
+        .state-2 .block-data { border-radius: 0 6px 6px 0; }
+
+        .state-3 .header-ip { width: 80px; padding: 15px 10px; opacity: 1; transform: translateX(0); border-radius: 6px 0 0 6px; }
+        .state-3 .header-tcp { border-radius: 0; }
+        
+        .state-4 .header-mac { width: 90px; padding: 15px 10px; opacity: 1; transform: translateX(0); border-radius: 6px 0 0 6px; }
+        .state-4 .header-ip { border-radius: 0; }
+        .state-4 .block-data { border-radius: 0; }
+        .state-4 .trailer-fcs { width: 70px; padding: 15px 10px; opacity: 1; transform: translateX(0); border-radius: 0 6px 6px 0; }
+
+        /* 5. MIKROTIK GRID */
+        .mk-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 30px; }
+        .mk-card { background: white; border: 1px solid #e0e0e0; padding: 20px; border-radius: 8px; border-top: 4px solid #ccc; transition: 0.3s; }
+        .mk-card:hover { transform: translateY(-5px); }
+        .mk-l1 { border-top-color: #7f8c8d; } .mk-l2 { border-top-color: #f1c40f; } .mk-l3 { border-top-color: #2ecc71; } .mk-l7 { border-top-color: #9b59b6; }
+
+        .btn-cta { background: var(--primary); color: white; border: none; padding: 12px 30px; border-radius: 4px; cursor: pointer; font-size: 1rem; font-weight: bold; text-decoration: none; display: inline-block;}
+    </style>
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+
+    <div class="snap-container" id="mainScroller">
+
+        <section class="snap-section bg-light" id="hero">
+            <div class="content-wrapper">
+                <span style="color: var(--primary); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Modul 1: Fondasi</span>
+                <h1>1.3. Peta Navigasi: <br><span style="color: var(--primary);">OSI Layer & TCP/IP</span></h1>
+                <p style="font-size: 1.2rem; max-width: 700px;">
+                    Model referensi adalah bahasa universal jaringan komputer. Mari kita membedah bagaimana data mengalir dari aplikasi hingga menjadi sinyal listrik.
+                </p>
+                <div style="margin-top: 40px; font-size: 0.9rem; color: #888;">▼ Scroll ke bawah</div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="osi-overview">
+            <div class="content-wrapper" style="text-align: center;">
+                <h2>A. Model OSI (7 Layer)</h2>
+                <p style="max-width: 800px; margin: 0 auto 30px auto;">
+                    Sebuah kerangka kerja konseptual yang menstandardisasi fungsi komunikasi data ke dalam tujuh lapisan logis yang berbeda. Penjelasan rinci mengenai fungsi setiap lapisan diuraikan pada bagian berikut.
+                </p>
+                
+                <div class="osi-container">
+                    <div class="layer-stack">
+                        <div class="layer-box host-layer" title="Satuan Data: Data"><span>7. Application</span> <span style="color:#999; font-size:0.8rem;">Data</span></div>
+                        <div class="layer-box host-layer" title="Satuan Data: Data"><span>6. Presentation</span> <span style="color:#999; font-size:0.8rem;">Data</span></div>
+                        <div class="layer-box host-layer" title="Satuan Data: Data"><span>5. Session</span> <span style="color:#999; font-size:0.8rem;">Data</span></div>
+                        <div class="layer-box host-layer" title="Satuan Data: Segment"><span>4. Transport</span> <span style="color:#2c3e50; font-weight:bold; font-size:0.8rem;">Segment</span></div>
+                        <div class="layer-box media-layer" title="Satuan Data: Packet"><span>3. Network</span> <span style="color:#2c3e50; font-weight:bold; font-size:0.8rem;">Packet</span></div>
+                        <div class="layer-box media-layer" title="Satuan Data: Frame"><span>2. Data Link</span> <span style="color:#2c3e50; font-weight:bold; font-size:0.8rem;">Frame</span></div>
+                        <div class="layer-box media-layer" title="Satuan Data: Bit"><span>1. Physical</span> <span style="color:#2c3e50; font-weight:bold; font-size:0.8rem;">Bit</span></div>
+                    </div>
+
+                    <div style="width: 300px; text-align: left; display: flex; flex-direction: column; gap: 15px;">
+                        <div style="background: #e3f2fd; padding: 12px; border-radius: 6px; color: #2196f3; font-weight: bold; font-size: 0.9rem;">
+                            ⬆ Host Layers<br><span style="font-size: 0.8rem; font-weight: normal; color: #555;">Urusan Software & Data User</span>
+                        </div>
+                        <div style="background: #fff3e0; padding: 12px; border-radius: 6px; color: #e67e22; font-weight: bold; font-size: 0.9rem;">
+                            ⬇ Media Layers<br><span style="font-size: 0.8rem; font-weight: normal; color: #555;">Urusan Hardware & Pengiriman</span>
+                        </div>
+
+                        <div style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; background: #f9f9f9;">
+                            <strong style="color: var(--primary); font-size: 0.9rem;">💡 Apa itu Bit, Frame, Packet?</strong>
+                            <p style="font-size: 0.8rem; color: #555; margin-top: 5px; line-height: 1.5;">
+                                Istilah di sisi kanan layer disebut <strong>PDU (Protocol Data Unit)</strong>. Ini adalah sebutan untuk "Satuan Data" yang berubah bentuk di setiap layer.
+                            </p>
+                            <ul style="font-size: 0.8rem; color: #555; padding-left: 15px; margin-bottom: 0;">
+                                <li><strong>Bit:</strong> Sinyal listrik (0/1).</li>
+                                <li><strong>Frame:</strong> Data + Alamat MAC.</li>
+                                <li><strong>Packet:</strong> Data + Alamat IP.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="layer7">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag">PDU: DATA</span>
+                        <h2 style="color: #3498db; margin-top: 0;">Layer 7: Application</h2>
+                        <p><strong>Fungsi:</strong> Antarmuka (interface) langsung dengan pengguna. Ini adalah satu-satunya layer yang bisa kita "lihat" secara langsung.</p>
+                        <p>Saat Anda membuka browser (Chrome/Firefox) dan mengetik alamat website, Anda sedang berinteraksi dengan Layer 7.</p>
+                        
+                        <div class="protocol-list">
+                            <span class="proto-badge">HTTP/HTTPS (Web)</span>
+                            <span class="proto-badge">DNS (Domain Name)</span>
+                            <span class="proto-badge">SMTP (Email)</span>
+                            <span class="proto-badge">SSH (Remote)</span>
+                        </div>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">7</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/><circle cx="6" cy="6" r="1"/><circle cx="9" cy="6" r="1"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="layer6">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag">PDU: DATA</span>
+                        <h2 style="color: #3498db; margin-top: 0;">Layer 6: Presentation</h2>
+                        <p><strong>Fungsi:</strong> Penerjemah, Enkripsi, dan Kompresi.</p>
+                        <ul style="line-height: 1.8;">
+                            <li><strong>Translation:</strong> Memastikan format data (misal ASCII, JPEG) bisa dibaca oleh penerima.</li>
+                            <li><strong>Encryption:</strong> Mengacak data agar aman (SSL/TLS pada HTTPS).</li>
+                            <li><strong>Compression:</strong> Mengecilkan ukuran data agar cepat dikirim (ZIP/RAR).</li>
+                        </ul>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">6</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="1.5"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="layer5">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag">PDU: DATA</span>
+                        <h2 style="color: #3498db; margin-top: 0;">Layer 5: Session</h2>
+                        <p><strong>Fungsi:</strong> Polisi Lalu Lintas Data. Bertanggung jawab membuka, mengelola, dan menutup sesi komunikasi antar aplikasi.</p>
+                        <p>Layer ini menjaga agar data milik Tab A di browser tidak tertukar dengan data Tab B, meskipun keduanya menggunakan koneksi internet yang sama.</p>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">5</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#3498db" stroke-width="1.5"><path d="M17 10H3M21 14H7M3 10l4-4M3 10l4 4M21 14l-4-4M21 14l-4 4"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="layer4">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag" style="background: #9b59b6;">PDU: SEGMENT / DATAGRAM</span>
+                        <h2 style="color: #9b59b6; margin-top: 0;">Layer 4: Transport</h2>
+                        <p><strong>Fungsi:</strong> Jasa Ekspedisi. Menjamin paket sampai ke tujuan dengan benar.</p>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px;">
+                            <div style="background: #fdfdfd; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <strong style="color: #27ae60;">TCP (Reliable)</strong><br>
+                                Ada tanda terima (ACK). Jika paket hilang, dikirim ulang. (Web, Email).
+                            </div>
+                            <div style="background: #fdfdfd; padding: 15px; border: 1px solid #ddd; border-radius: 8px;">
+                                <strong style="color: #e67e22;">UDP (Unreliable)</strong><br>
+                                Cepat, tanpa garansi. Cocok untuk Streaming/VoIP.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">4</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#9b59b6" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="layer3">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag" style="background: #f1c40f; color: black;">PDU: PACKET</span>
+                        <h2 style="color: #f39c12; margin-top: 0;">Layer 3: Network</h2>
+                        <p><strong>Fungsi:</strong> Navigasi (Routing). Menentukan jalur terbaik untuk mencapai tujuan di jaringan yang berbeda (antar kota/negara).</p>
+                        <p><strong>Identitas:</strong> IP Address (Logical Address). Router bekerja di layer ini untuk membaca header IP dan meneruskan paket.</p>
+                        <div class="protocol-list">
+                            <span class="proto-badge">IPv4 / IPv6</span>
+                            <span class="proto-badge">ICMP (Ping)</span>
+                            <span class="proto-badge">OSPF / BGP</span>
+                        </div>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">3</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#f39c12" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="layer2">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag" style="background: #e67e22;">PDU: FRAME</span>
+                        <h2 style="color: #e67e22; margin-top: 0;">Layer 2: Data Link</h2>
+                        <p><strong>Fungsi:</strong> Pengiriman lokal (Node-to-Node) dalam satu jaringan fisik yang sama.</p>
+                        <p><strong>Identitas:</strong> MAC Address (Physical Address). Switch bekerja di layer ini untuk meneruskan frame berdasarkan MAC address tujuan.</p>
+                        <p>Juga menangani deteksi kesalahan (Error Checking) menggunakan FCS.</p>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">2</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#e67e22" stroke-width="1.5"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="layer1">
+            <div class="content-wrapper">
+                <div class="layer-detail-layout">
+                    <div class="layer-text">
+                        <span class="pdu-tag" style="background: #7f8c8d;">PDU: BIT</span>
+                        <h2 style="color: #7f8c8d; margin-top: 0;">Layer 1: Physical</h2>
+                        <p><strong>Fungsi:</strong> Transmisi mentah. Mengubah data digital (Frame) menjadi sinyal fisik (listrik, cahaya, atau gelombang radio) untuk dikirim melalui kabel atau udara.</p>
+                        <p>Di sini tidak ada pusing soal alamat atau routing. Isinya hanya 1 dan 0.</p>
+                        <div class="protocol-list">
+                            <span class="proto-badge">Kabel UTP (RJ45)</span>
+                            <span class="proto-badge">Fiber Optik</span>
+                            <span class="proto-badge">Wi-Fi Signal</span>
+                        </div>
+                    </div>
+                    <div class="layer-visual">
+                        <div class="layer-number">1</div>
+                        <svg class="visual-svg" viewBox="0 0 24 24" fill="none" stroke="#7f8c8d" stroke-width="1.5"><path d="M18 8l-6-6-6 6"/><path d="M12 2v20"/><path d="M12 12h8"/><path d="M12 17h8"/><path d="M5 8v10"/></svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="tcp-ip">
+            <div class="content-wrapper">
+                <h2>B. Model TCP/IP (Praktis)</h2>
+                <p>Model yang digunakan di internet saat ini. Menyederhanakan 7 layer OSI menjadi 4 layer utama.</p>
+
+                <div class="diagram-header">
+                    <div>OSI Model (7 Layer)</div>
+                    <div>Mapping</div>
+                    <div>TCP/IP Model (4 Layer)</div>
+                </div>
+
+                <div class="diagram-container">
+                    <div class="osi-cell">7. Application</div>
+                    <div class="conn-cell" style="grid-row: span 3;"><svg class="svg-arrow" viewBox="0 0 80 170" preserveAspectRatio="none"><path d="M0,25 C40,25 40,85 80,85" /><path d="M0,85 L80,85" /><path d="M0,145 C40,145 40,85 80,85" /><polygon points="75,80 80,85 75,90" fill="#a0aec0" stroke="none"/></svg></div>
+                    <div class="tcp-cell tcp-app">Application</div>
+
+                    <div class="osi-cell">6. Presentation</div>
+                    <div class="osi-cell">5. Session</div>
+
+                    <div class="osi-cell">4. Transport</div>
+                    <div class="conn-cell"><svg class="svg-arrow" viewBox="0 0 80 50" preserveAspectRatio="none"><line x1="0" y1="25" x2="80" y2="25" /><polygon points="75,20 80,25 75,30" fill="#a0aec0" stroke="none"/></svg></div>
+                    <div class="tcp-cell tcp-trans">Transport</div>
+
+                    <div class="osi-cell">3. Network</div>
+                    <div class="conn-cell"><svg class="svg-arrow" viewBox="0 0 80 50" preserveAspectRatio="none"><line x1="0" y1="25" x2="80" y2="25" /><polygon points="75,20 80,25 75,30" fill="#a0aec0" stroke="none"/></svg></div>
+                    <div class="tcp-cell tcp-inet">Internet</div>
+
+                    <div class="osi-cell">2. Data Link</div>
+                    <div class="conn-cell" style="grid-row: span 2;"><svg class="svg-arrow" viewBox="0 0 80 110" preserveAspectRatio="none"><path d="M0,25 C40,25 40,55 80,55" /><path d="M0,85 C40,85 40,55 80,55" /><polygon points="75,50 80,55 75,60" fill="#a0aec0" stroke="none"/></svg></div>
+                    <div class="tcp-cell tcp-net">Network Access</div>
+
+                    <div class="osi-cell">1. Physical</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="encapsulation">
+            <div class="content-wrapper">
+                <h2>C. Enkapsulasi (Pembungkusan Data)</h2>
+                
+                <p style="font-size: 1.05rem; line-height: 1.8; text-align: justify; color: #444;">
+                    Sebelum data dapat menyeberangi jaringan, ia harus dipersiapkan melalui proses yang disebut <strong>Enkapsulasi</strong>. Bayangkan proses ini seperti mengirimkan sebuah surat berharga. Anda tidak mengirimkan kertas tulisan begitu saja. Anda melipatnya, memasukkannya ke dalam amplop, menuliskan alamat tujuan, menempelkan prangko, lalu petugas pos memasukkannya ke dalam karung logistik.
+                </p>
+                <p style="font-size: 1.05rem; line-height: 1.8; text-align: justify; color: #444; margin-top: 15px;">
+                    Dalam jaringan komputer, setiap lapisan model OSI melakukan hal serupa. Saat data bergerak turun dari lapisan Aplikasi menuju Fisik, setiap lapisan menambahkan informasi kontrol (disebut <strong>header</strong>) sebagai "bungkus" tambahan. Proses ini memastikan data tidak hanya terkirim, tetapi juga sampai ke alamat yang tepat dan dapat dibaca oleh penerima.
+                </p>
+
+                <div class="encap-wrapper">
+                    <div style="position: absolute; top: 0; left: 0; height: 4px; background: #e0e0e0; width: 100%;">
+                        <div id="encapProgress" style="height: 100%; width: 0%; background: var(--primary); transition: width 0.5s;"></div>
+                    </div>
+
+                    <div class="packet-container" id="packetVis">
+                        <div class="encap-block block-header bg-mac header-mac">L2 MAC</div>
+                        <div class="encap-block block-header bg-ip header-ip">L3 IP</div>
+                        <div class="encap-block block-header bg-tcp header-tcp">L4 TCP</div>
+                        
+                        <div class="encap-block block-data">
+                            DATA
+                            <div style="font-size:0.6rem; opacity:0.7; font-weight:normal;">(Isi Surat)</div>
+                        </div>
+                        
+                        <div class="encap-block block-trailer bg-fcs trailer-fcs">L2 FCS</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 5px;">Animasi Otomatis</div>
+                    <div id="encapLabel" style="font-weight: bold; font-size: 1.2rem; color: var(--primary); min-height: 30px; transition: 0.3s;">
+                        1. Data Murni (Layer Application)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section bg-light" id="decapsulation">
+            <div class="content-wrapper">
+                <h2>D. Dekapsulasi (Membuka Bungkus)</h2>
+                
+                <p style="font-size: 1.05rem; line-height: 1.8; text-align: justify; color: #444;">
+                    Ketika "surat" (data) sampai di tujuan, proses sebaliknya terjadi: <strong>Dekapsulasi</strong>. Ini adalah proses melepas header satu per satu saat data bergerak <strong>naik</strong> dari lapisan Fisik kembali ke Aplikasi.
+                </p>
+                <p style="font-size: 1.05rem; line-height: 1.8; text-align: justify; color: #444; margin-top: 15px;">
+                    Bayangkan Anda menerima surat tadi. Anda tidak membaca amplopnya terus-menerus. Anda merobek amplop (Header L2 & L3), membuangnya, dan hanya mengambil kertas isinya (Data). Router dan PC penerima melakukan hal yang sama: membuang header yang sudah tidak diperlukan agar bisa membaca isi pesan.
+                </p>
+
+                <div class="encap-wrapper">
+                    <div style="position: absolute; top: 0; left: 0; height: 4px; background: #e0e0e0; width: 100%;">
+                        <div id="decapProgress" style="height: 100%; width: 0%; background: #e67e22; transition: width 0.5s;"></div>
+                    </div>
+
+                    <div class="packet-container state-4" id="decapVis">
+                        <div class="encap-block block-header bg-mac header-mac">L2 MAC</div>
+                        <div class="encap-block block-header bg-ip header-ip">L3 IP</div>
+                        <div class="encap-block block-header bg-tcp header-tcp">L4 TCP</div>
+                        
+                        <div class="encap-block block-data">
+                            DATA
+                            <div style="font-size:0.6rem; opacity:0.7; font-weight:normal;">(Diterima)</div>
+                        </div>
+                        
+                        <div class="encap-block block-trailer bg-fcs trailer-fcs">L2 FCS</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #999; margin-bottom: 5px;">Animasi Dekapsulasi</div>
+                    <div id="decapLabel" style="font-weight: bold; font-size: 1.2rem; color: #e67e22; min-height: 30px; transition: 0.3s;">
+                        1. Paket Utuh (Frame) Diterima
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="snap-section" id="relevance">
+            <div class="content-wrapper">
+                <h2>D. Relevansi di RouterOS MikroTik</h2>
+                <p>Fitur di dalam WinBox dikelompokkan berdasarkan OSI Layer.</p>
+
+                <div class="mk-grid">
+                    <div class="mk-card mk-l1">
+                        <h4>Layer 1 (Physical)</h4>
+                        <p style="font-size: 0.9rem; color: #666;">Menu <strong>Interfaces</strong>. Cek status "Link OK", kecepatan port, dan fisik kabel.</p>
+                    </div>
+                    <div class="mk-card mk-l2">
+                        <h4>Layer 2 (Data Link)</h4>
+                        <p style="font-size: 0.9rem; color: #666;">Menu <strong>Bridge</strong>. Konfigurasi VLAN Switching dan MAC Address Filter.</p>
+                    </div>
+                    <div class="mk-card mk-l3">
+                        <h4>Layer 3 (Network)</h4>
+                        <p style="font-size: 0.9rem; color: #666;">Menu <strong>IP</strong>. Routing, Firewall Filter Rules, NAT, dan IP Addresses.</p>
+                    </div>
+                    <div class="mk-card mk-l7">
+                        <h4>Layer 7 (App)</h4>
+                        <p style="font-size: 0.9rem; color: #666;">Firewall > L7 Protocol. Filter konten berdasarkan Regex (misal blokir Youtube).</p>
+                    </div>
+                </div>
+
+                <div style="margin-top: 60px; text-align: center; padding-top: 30px; border-top: 1px solid #eee;">
+                    <p>Selanjutnya, kita akan membahas pola komunikasi antar perangkat.</p>
+                    <a href="1.4.html" class="btn-cta">Lanjut ke Bab 1.4: Model Komunikasi &raquo;</a>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="page-indicators" id="dotsContainer"></div>
+
+    <script src="../../sidebar.js"></script>
+    <script>
+        // --- 1. AUTO GENERATE DOTS & SCROLL OBSERVER ---
+        const sections = document.querySelectorAll('.snap-section');
+        const dotsContainer = document.getElementById('dotsContainer');
+        
+        // Generate Dots based on section count
+        sections.forEach((sec, index) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if(index === 0) dot.classList.add('active');
+            dot.onclick = () => sec.scrollIntoView({ behavior: 'smooth' });
+            // Optional: Add tooltip on hover
+            dot.title = sec.querySelector('h2, h1')?.innerText || `Section ${index+1}`;
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    const index = Array.from(sections).indexOf(entry.target);
+                    dots.forEach(d => d.classList.remove('active'));
+                    if(dots[index]) dots[index].classList.add('active');
+                }
+            });
+        }, { threshold: 0.5 });
+        sections.forEach(section => observer.observe(section));
+
+        // --- 2. LOGIC ENKAPSULASI OTOMATIS ---
+        let autoStep = 1;
+        let autoInterval = null;
+        
+        const autoLabels = [
+            "1. Data Murni (Layer Application)",
+            "2. Layer 4: + Header TCP (Segment)",
+            "3. Layer 3: + Header IP (Packet)",
+            "4. Layer 2: + Header MAC & FCS (Frame)"
+        ];
+
+        // Fungsi Update Visual
+        function updateAutoEncap() {
+            const container = document.getElementById('packetVis');
+            const label = document.getElementById('encapLabel');
+            const prog = document.getElementById('encapProgress');
+            
+            // Reset class dasar
+            container.className = 'packet-container';
+            
+            // Tambah class state sesuai step (state-2, state-3, dll)
+            if (autoStep > 1) container.classList.add(`state-${autoStep}`);
+            
+            // Update Teks & Progress Bar
+            label.innerText = autoLabels[autoStep - 1];
+            label.style.opacity = '0';
+            setTimeout(() => label.style.opacity = '1', 100); // Efek kedip halus
+            
+            prog.style.width = (autoStep / 4) * 100 + "%";
+        }
+
+        // Fungsi Loop
+        function startEncapLoop() {
+            if (autoInterval) clearInterval(autoInterval); // Cegah double interval
+            
+            autoStep = 1;
+            updateAutoEncap();
+
+            autoInterval = setInterval(() => {
+                autoStep++;
+                if (autoStep > 4) {
+                    autoStep = 1; // Reset ke awal
+                }
+                updateAutoEncap();
+            }, 2000); // Ganti step setiap 2 detik
+        }
+
+        function stopEncapLoop() {
+            if (autoInterval) clearInterval(autoInterval);
+            autoInterval = null;
+        }
+
+        // --- INTEGRASI DENGAN SCROLL OBSERVER ---
+        // Kita gunakan observer yang sudah ada untuk trigger animasi saat section terlihat
+        const encapSection = document.getElementById('encapsulation');
+        
+        const encapObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    startEncapLoop(); // Mulai animasi saat terlihat
+                } else {
+                    stopEncapLoop(); // Stop animasi saat scroll lewat (hemat resource)
+                }
+            });
+        }, { threshold: 0.5 });
+
+        encapObserver.observe(encapSection);
+
+        // --- 3. LOGIC DEKAPSULASI OTOMATIS (REVERSE) ---
+        let decapStep = 4; // Mulai dari Full (4)
+        let decapInterval = null;
+        
+        const decapLabels = {
+            4: "1. Paket Utuh (Frame) Masuk dari Kabel",
+            3: "2. Layer 2: Lepas Header MAC & FCS (Switch/Router)",
+            2: "3. Layer 3: Lepas Header IP (Router/PC)",
+            1: "4. Layer 4-7: Data Murni Sampai di Aplikasi 🎉"
+        };
+
+        function updateAutoDecap() {
+            const container = document.getElementById('decapVis');
+            const label = document.getElementById('decapLabel');
+            const prog = document.getElementById('decapProgress');
+            
+            // Reset class dasar
+            container.className = 'packet-container';
+            
+            // Tambah class state (Jika step 1, tidak perlu class state tambahan karena defaultnya data only)
+            if (decapStep > 1) container.classList.add(`state-${decapStep}`);
+            
+            // Update Teks
+            label.innerText = decapLabels[decapStep];
+            label.style.opacity = '0';
+            setTimeout(() => label.style.opacity = '1', 100);
+            
+            // Progress Bar (Inverted visual logic: step turun = progress naik)
+            let progressPercent = ((5 - decapStep) / 4) * 100; 
+            prog.style.width = progressPercent + "%";
+        }
+
+        function startDecapLoop() {
+            if (decapInterval) clearInterval(decapInterval);
+            
+            decapStep = 4; // Reset ke Full
+            updateAutoDecap();
+
+            decapInterval = setInterval(() => {
+                decapStep--; // Mundur
+                if (decapStep < 1) {
+                    decapStep = 4; // Ulangi dari Full
+                }
+                updateAutoDecap();
+            }, 4000);
+        }
+
+        function stopDecapLoop() {
+            if (decapInterval) clearInterval(decapInterval);
+            decapInterval = null;
+        }
+
+        // --- OBSERVER DEKAPSULASI ---
+        const decapSection = document.getElementById('decapsulation');
+        
+        const decapObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    startDecapLoop();
+                } else {
+                    stopDecapLoop();
+                }
+            });
+        }, { threshold: 0.5 });
+
+        decapObserver.observe(decapSection);
+    </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MikroTik Guide - Home</title>
+    
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .hero-section {
+            text-align: center;
+            padding: 50px 20px;
+            background: linear-gradient(135deg, var(--primary), #34495e);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .hero-section h1 { margin-bottom: 15px; font-size: 2.5rem; }
+        .hero-section p { font-size: 1.2rem; opacity: 0.9; max-width: 600px; margin: 0 auto; }
+
+        .start-btn {
+            display: inline-block;
+            background-color: var(--accent);
+            color: white;
+            padding: 15px 35px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 30px;
+            margin-top: 30px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
+        }
+        .start-btn:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(230, 126, 34, 0.6); }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+            transition: transform 0.2s;
+        }
+        .feature-card:hover { transform: translateY(-5px); }
+        .feature-card h3 { color: var(--primary); margin-bottom: 10px; }
+        
+        .prereq-list { margin-top: 10px; }
+        .prereq-list li { margin-bottom: 8px; list-style: none; }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar-container"></div>
+
+    <main class="main-content">
+        
+        <div class="hero-section">
+            <h1>Mastering MikroTik RouterOS</h1>
+            <p>Panduan interaktif lengkap mulai dari fondasi jaringan dasar hingga arsitektur enterprise skala besar.</p>
+            <a href="modul-1/bab-1/1.1.html" class="start-btn">Mulai Belajar Sekarang 🚀</a>
+        </div>
+
+        <section>
+            <h2>Tentang Ebook Ini</h2>
+            <p>Selamat datang! Website lokal ini dirancang sebagai modul pembelajaran mandiri. Materi disusun secara hierarkis dan praktis, mencakup kurikulum sertifikasi MTCNA, MTCRE, hingga MTCINE.</p>
+        </section>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>📚 11 Modul Terstruktur</h3>
+                <p>Materi dibagi menjadi modul-modul spesifik (Routing, Wireless, QoS, Security, dll) agar mudah dipelajari per topik.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🛠️ Berbasis Lab</h3>
+                <p>Teori tanpa praktek adalah nol. Setiap bab dilengkapi studi kasus yang bisa langsung dipraktekkan di WinBox.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🖥️ Interaktif</h3>
+                <p>Dilengkapi dengan visualisasi animasi CSS, kuis pemahaman, dan navigasi tree-view yang modern.</p>
+            </div>
+        </div>
+
+        <section style="margin-top: 40px;">
+            <h2>Persiapan Sebelum Memulai</h2>
+            <p>Pastikan Anda telah menyiapkan hal-hal berikut agar bisa mengikuti materi praktek:</p>
+            <ul class="prereq-list">
+                <li>✅ <strong>WinBox 3.x / 4.x:</strong> Software remote utama MikroTik.</li>
+                <li>✅ <strong>Router Fisik atau Virtual:</strong> Bisa pakai hAP Lite atau simulasi CHR di GNS3/EVE-NG/VirtualBox.</li>
+                <li>✅ <strong>Kabel LAN:</strong> Untuk koneksi fisik ke router.</li>
+                <li>✅ <strong>Kopi & Camilan:</strong> Karena belajar jaringan butuh fokus tinggi! ☕</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <script src="sidebar.js"></script>
+
+</body>
+</html>
